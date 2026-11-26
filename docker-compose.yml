@@ -5,7 +5,7 @@
 
 x-node-env: &node-env
   NODE_ENV: production
-  ALLOW_IN_MEMORY_FALLBACK: "false"   # never silently fall back to in-memory stores in Docker
+  ALLOW_IN_MEMORY_FALLBACK: "false" # never silently fall back to in-memory stores in Docker
 
 services:
   # ==========================================
@@ -23,7 +23,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro   # runs once on a fresh volume
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro # runs once on a fresh volume
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d food_delivery_db"]
       interval: 5s
@@ -52,8 +52,8 @@ services:
     container_name: food_delivery_rabbitmq
     restart: unless-stopped
     ports:
-      - "5672:5672"     # AMQP
-      - "15672:15672"   # Management UI (guest / guest)
+      - "5672:5672" # AMQP
+      - "15672:15672" # Management UI (guest / guest)
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
@@ -103,7 +103,11 @@ services:
       db-seed:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4001/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4001/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -130,7 +134,11 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4002/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4002/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -157,7 +165,11 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4003/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4003/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -184,7 +196,11 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4004/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4004/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -211,7 +227,11 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4005/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4005/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -238,7 +258,11 @@ services:
       rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4006/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4006/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -262,7 +286,11 @@ services:
       db-seed:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:4007/health >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:4007/health >/dev/null || exit 1",
+        ]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -294,7 +322,7 @@ services:
       REDIS_URL: redis://redis:6379
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
       DATABASE_URL: postgresql://postgres:postgres_password@postgres:5432/food_delivery_db
-      TRUST_PROXY: ${TRUST_PROXY:-false}   # true ONLY for load tests: lets virtual users send distinct X-Forwarded-For
+      TRUST_PROXY: ${TRUST_PROXY:-false} # true ONLY for load tests: lets virtual users send distinct X-Forwarded-For
       RATE_LIMIT_CAPACITY: ${RATE_LIMIT_CAPACITY:-20}
       RATE_LIMIT_REFILL_RATE: ${RATE_LIMIT_REFILL_RATE:-5}
     depends_on:
@@ -319,7 +347,8 @@ services:
       notification-service:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ >/dev/null || exit 1"]
+      test:
+        ["CMD-SHELL", "wget -qO- http://localhost:8080/ >/dev/null || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -334,7 +363,7 @@ services:
       dockerfile: workers/order-worker/Dockerfile
     restart: unless-stopped
     deploy:
-      replicas: 2          # a pool of 2 competing consumers
+      replicas: 2 # a pool of 2 competing consumers
     environment:
       <<: *node-env
       DATABASE_URL: postgresql://postgres:postgres_password@postgres:5432/food_delivery_db
